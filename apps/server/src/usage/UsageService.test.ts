@@ -3282,7 +3282,12 @@ describe("UsageService", () => {
           assert.notInclude(persistedText, cursorSecret);
           assert.notInclude(persistedText, mcpSecret);
           assert.notInclude(persistedText, "--no-mcp");
-          assert.include(persistedText, piSessionDir);
+          const { entries } = decodeUnknownJsonString(persistedText) as {
+            readonly entries: readonly { readonly key: string }[];
+          };
+          assert.isTrue(
+            entries.some(({ key }) => key.includes(encodeUnknownJsonString(piSessionDir))),
+          );
           assert.include(persistedText, "sha256:");
 
           // Restart serves provisional directly from usage-summary-cache-v1.json with refreshing: true.
